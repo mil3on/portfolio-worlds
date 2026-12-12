@@ -27,10 +27,31 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: Assemble and verify the current game pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          pack=world-0af06e9c07d0.pck
+          mkdir pages
+          cp web/*.js web/*.wasm web/*.png web/index.html pages/
+          cat "release/${pack}.part"{0..2} > "pages/$pack"
+          echo "0af06e9c07d022b4cc39392fee8623ed2c8902b333808c6e514c1c64898f6bc8  pages/$pack" | sha256sum --check
+          python3 - "$pack" <<'PY'
+          import json, pathlib, re, sys
+          page = pathlib.Path("pages/index.html")
+          html = page.read_text()
+          match = re.search(r"const GODOT_CONFIG = (.+);", html)
+          config = json.loads(match[1])
+          pack = sys.argv[1]
+          assert config["fileSizes"].pop("index.pck") == (page.parent / pack).stat().st_size
+          config["fileSizes"][pack] = (page.parent / pack).stat().st_size
+          config["mainPack"] = pack
+          page.write_text(html[:match.start(1)] + json.dumps(config, separators=(",", ":")) + html[match.end(1):])
+          PY
       - name: Upload game build
         uses: actions/upload-pages-artifact@v3
         with:
-          path: web
+          path: pages
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
