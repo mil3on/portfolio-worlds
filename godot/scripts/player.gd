@@ -14,7 +14,6 @@ signal stepped(world_pos: Vector3, up: Vector3, running: bool)
 @export var mouse_sensitivity := 0.0025
 
 var input_enabled := true
-var mobile_controls: CanvasLayer
 var _scooter: Node3D
 var _collision_was_disabled := false
 
@@ -84,22 +83,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			cam_pitch.rotation = Vector3(_pitch, 0.0, 0.0)
 
 
-func _process(delta: float) -> void:
-	if not input_enabled or mobile_controls == null:
-		return
-	var look: Vector2 = mobile_controls.get_mobile_look()
-	if look == Vector2.ZERO:
-		return
-	_yaw = wrapf(_yaw - look.x * 2.5 * delta, -PI, PI)
-	cam_yaw.rotation.y = _yaw
-	_pitch = clampf(_pitch - look.y * 1.8 * delta, pitch_min, pitch_max)
-	cam_pitch.rotation.x = _pitch
-
-
-func get_mobile_move() -> Vector2:
-	return mobile_controls.get_mobile_move() if mobile_controls else Vector2.ZERO
-
-
 func _align() -> void:
 	var up := (global_position - planet_center).normalized()
 	var cur := global_basis.orthonormalized()
@@ -123,7 +106,7 @@ func _physics_process(delta: float) -> void:
 
 	var input := Vector2.ZERO
 	if input_enabled:
-		input = (Input.get_vector("move_left", "move_right", "move_forward", "move_back") + get_mobile_move()).limit_length(1.0)
+		input = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 		if Input.is_action_pressed("ui_left") or Input.is_action_pressed("ui_right"):
 			pass
 	var cb := cam_yaw.global_basis
@@ -132,8 +115,7 @@ func _physics_process(delta: float) -> void:
 	var dir := (right * input.x - fwd * input.y)
 	if dir.length() > 1.0:
 		dir = dir.normalized()
-	var touch_running := input_enabled and get_mobile_move().length() > 0.9
-	var speed := run_speed if (input_enabled and (Input.is_action_pressed("sprint") or touch_running)) else walk_speed
+	var speed := run_speed if (input_enabled and Input.is_action_pressed("sprint")) else walk_speed
 	var accel := 10.0 if is_on_floor() else 3.0
 	tangent = tangent.lerp(dir * speed, 1.0 - exp(-accel * delta))
 

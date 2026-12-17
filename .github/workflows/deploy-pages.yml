@@ -27,15 +27,21 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
-      - name: Verify the current game pack
+      - name: Add mobile controls to the latest game pack
         shell: bash
         run: |
           set -euo pipefail
-          pack=world-mobile-676490cdcf1a.pck
+          pack=world-latest-mobile-2595b02a5aff.pck
           mkdir pages
           cp web/*.js web/*.wasm web/*.png web/index.html pages/
-          cp "release/$pack" "pages/$pack"
-          echo "676490cdcf1acea39106673f5fabbb28778761d44b76c1e8e9edca7ad218cd17  pages/$pack" | sha256sum --check
+          cat release/world-0af06e9c07d0.pck.part{0..2} > pages/base.pck
+          echo "0af06e9c07d022b4cc39392fee8623ed2c8902b333808c6e514c1c64898f6bc8  pages/base.pck" | sha256sum --check
+          python3 tools/patch_pck.py pages/base.pck "pages/$pack" \
+            scripts/hud.gdc=release/mobile-patch/hud.gdc \
+            scripts/player.gdc=release/mobile-patch/player.gdc \
+            scripts/scooter.gdc=release/mobile-patch/scooter.gdc
+          rm pages/base.pck
+          echo "2595b02a5affc01bf18eb5eeadfb1960172fc4f33764ae5ecc1f88c05ef51699  pages/$pack" | sha256sum --check
           python3 - "$pack" <<'PY'
           import json, pathlib, re, sys
           page = pathlib.Path("pages/index.html")

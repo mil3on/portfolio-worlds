@@ -10,7 +10,6 @@ const MANROPE := preload("res://assets/fonts/Manrope.ttf")
 const CHECK_ICON := preload("res://assets/ui/figma-check.svg")
 const CIRCLE_ICON := preload("res://assets/ui/figma-circle.svg")
 const MENU_ORDER := ["origin", "dragontrans", "itmo", "smtu", "domtn", "book", "shots"]
-const MobileControls := preload("res://scripts/mobile_controls.gd")
 
 ## Show the touch button even on desktop, for testing the mobile layout.
 @export var force_mobile_button := false
@@ -23,18 +22,13 @@ var _prompt_label: Label
 var _toast: PanelContainer
 var _toast_label: Label
 var _button: Button
-var _jump_button: Button
-var _mobile_controls: Control
 var _toast_tween: Tween
 
 
 func _ready() -> void:
 	layer = 10
 	_build_corner()
-	if force_mobile_button or DisplayServer.is_touchscreen_available():
-		_build_mobile_controls()
-	else:
-		_build_controls()
+	_build_controls()
 	_build_prompt()
 	_build_toast()
 	_build_button()
@@ -161,47 +155,13 @@ func _build_controls() -> void:
 	add_child(controls)
 
 
-func _build_mobile_controls() -> void:
-	_mobile_controls = MobileControls.new()
-	_mobile_controls.name = "MobileControls"
-	add_child(_mobile_controls)
-	_jump_button = Button.new()
-	_jump_button.text = "ПРЫЖОК"
-	_jump_button.custom_minimum_size = Vector2(78, 64)
-	_jump_button.focus_mode = Control.FOCUS_NONE
-	_jump_button.add_theme_font_override("font", MANROPE)
-	_jump_button.add_theme_font_size_override("font_size", 13)
-	_jump_button.add_theme_color_override("font_color", Color("171719"))
-	_jump_button.add_theme_stylebox_override("normal", _style(Color(1, 1, 1, 0.88), 32, 8))
-	_jump_button.add_theme_stylebox_override("pressed", _style(Color(0.82, 0.87, 0.94, 0.95), 32, 8))
-	_jump_button.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_jump_button.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_jump_button.offset_left = 42
-	_jump_button.offset_bottom = -220
-	_jump_button.button_down.connect(func() -> void: Input.action_press("jump"))
-	_jump_button.button_up.connect(func() -> void: Input.action_release("jump"))
-	add_child(_jump_button)
-
-
-func get_mobile_move() -> Vector2:
-	return _mobile_controls.move_vector if _mobile_controls else Vector2.ZERO
-
-
-func get_mobile_look() -> Vector2:
-	return _mobile_controls.look_vector if _mobile_controls else Vector2.ZERO
-
-
-func has_mobile_controls() -> bool:
-	return _mobile_controls != null
-
-
 func _build_prompt() -> void:
 	_prompt = PanelContainer.new()
 	_prompt.add_theme_stylebox_override("panel", _style(Color(0.07, 0.08, 0.10, 0.78), 28, 24))
 	_prompt.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_prompt.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_prompt.offset_bottom = -210 if has_mobile_controls() else -110
+	_prompt.offset_bottom = -110
 	_prompt.visible = false
 	add_child(_prompt)
 	var v := VBoxContainer.new()
@@ -230,22 +190,22 @@ func _build_toast() -> void:
 
 func _build_button() -> void:
 	_button = Button.new()
-	_button.custom_minimum_size = Vector2(78, 78)
+	_button.custom_minimum_size = Vector2(112, 112)
 	_button.focus_mode = Control.FOCUS_NONE
-	_button.text = "ДЕЙСТВ."
+	_button.text = "ОТКРЫТЬ"
 	_button.add_theme_font_override("font", MACHINA)
-	_button.add_theme_font_size_override("font_size", 12)
+	_button.add_theme_font_size_override("font_size", 20)
 	_button.add_theme_color_override("font_color", Color(0.1, 0.12, 0.18))
-	var normal := _style(Color(1, 1, 1, 0.92), 39, 12)
-	var pressed := _style(Color(0.85, 0.88, 0.94, 0.95), 39, 12)
+	var normal := _style(Color(1, 1, 1, 0.92), 56, 12)
+	var pressed := _style(Color(0.85, 0.88, 0.94, 0.95), 56, 12)
 	_button.add_theme_stylebox_override("normal", normal)
 	_button.add_theme_stylebox_override("hover", normal)
 	_button.add_theme_stylebox_override("pressed", pressed)
 	_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_button.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_button.offset_right = -42
-	_button.offset_bottom = -220
+	_button.offset_right = -32
+	_button.offset_bottom = -32
 	_button.visible = force_mobile_button or DisplayServer.is_touchscreen_available()
 	_button.pressed.connect(func() -> void: open_requested.emit())
 	add_child(_button)
@@ -259,9 +219,8 @@ func _build_title_card() -> void:
 	card.alignment = BoxContainer.ALIGNMENT_CENTER
 	card.offset_top = -180
 	add_child(card)
-	var t := _label("Мир портфолио", 32 if has_mobile_controls() else 60, Color.WHITE, MACHINA)
-	var hint := "Подойди к локации и нажми «Действ.»." if has_mobile_controls() else "Подойди к любой и нажми E."
-	var s := _label("Семь локаций — семь историй. " + hint, 14 if has_mobile_controls() else 20, Color.WHITE, MANROPE)
+	var t := _label("Мир портфолио", 60, Color.WHITE, MACHINA)
+	var s := _label("Семь локаций — семь историй. Подойди к любой и нажми E.", 20, Color.WHITE, MANROPE)
 	for l: Label in [t, s]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.add_theme_color_override("font_outline_color", Color(0.1, 0.15, 0.3, 0.55))
@@ -315,7 +274,7 @@ func set_case_progress(cases: Array, discovered: Dictionary) -> void:
 
 func show_prompt(title: String, label: String) -> void:
 	_prompt_title.text = title
-	_prompt_label.text = label.replace("E - ", "Действ.: ") if has_mobile_controls() else label
+	_prompt_label.text = label
 	_prompt.visible = true
 
 

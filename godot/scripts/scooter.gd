@@ -74,10 +74,6 @@ func _physics_process(delta: float) -> void:
 		return
 	var throttle := Input.get_axis("move_back", "move_forward")
 	var steering := Input.get_axis("move_left", "move_right")
-	if rider.has_method("get_mobile_move"):
-		var touch_move: Vector2 = rider.get_mobile_move()
-		throttle = clampf(throttle - touch_move.y, -1.0, 1.0)
-		steering = clampf(steering + touch_move.x, -1.0, 1.0)
 	if throttle > 0.0:
 		speed = move_toward(speed, max_speed * throttle, acceleration * delta)
 	elif throttle < 0.0:

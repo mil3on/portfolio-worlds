@@ -1,5 +1,7 @@
 # Portfolio Worlds
 
+> **Latest web release:** The Godot project in `godot/` predates the December 12 published game pack. The mobile controls for the latest web game are documented in [latest-source/README.md](latest-source/README.md); the Pages workflow patches that release pack directly.
+
 Тестовая 3D-среда для портфолио: персонаж от третьего лица исследует небольшую Землю и приходит в тематические локации-кейсы.
 
 Это отдельный эксперимент, поэтому он не меняет основной сайт до тех пор, пока механика и производительность не будут проверены.
