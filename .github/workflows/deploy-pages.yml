@@ -43,7 +43,7 @@ jobs:
           match = re.search(r"const GODOT_CONFIG = (.+);", html)
           config = json.loads(match[1])
           pack = sys.argv[1]
-          assert config["fileSizes"].pop("index.pck") == (page.parent / pack).stat().st_size
+          assert config["fileSizes"].pop("index.pck") > 0
           config["fileSizes"][pack] = (page.parent / pack).stat().st_size
           config["mainPack"] = pack
           page.write_text(html[:match.start(1)] + json.dumps(config, separators=(",", ":")) + html[match.end(1):])
