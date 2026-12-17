@@ -71,6 +71,7 @@ func _ready() -> void:
 	hud.set_discovered(0, CaseStudies.LOCATIONS.size())
 	hud.set_case_progress(CaseStudies.LOCATIONS, _discovered)
 	hud.open_requested.connect(_on_open_requested)
+	player.mobile_controls = hud
 	player.stepped.connect(_on_player_step)
 	_setup_audio()
 

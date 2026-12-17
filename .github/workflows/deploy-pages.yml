@@ -27,15 +27,15 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
-      - name: Assemble and verify the current game pack
+      - name: Verify the current game pack
         shell: bash
         run: |
           set -euo pipefail
-          pack=world-0af06e9c07d0.pck
+          pack=world-mobile-676490cdcf1a.pck
           mkdir pages
           cp web/*.js web/*.wasm web/*.png web/index.html pages/
-          cat "release/${pack}.part"{0..2} > "pages/$pack"
-          echo "0af06e9c07d022b4cc39392fee8623ed2c8902b333808c6e514c1c64898f6bc8  pages/$pack" | sha256sum --check
+          cp "release/$pack" "pages/$pack"
+          echo "676490cdcf1acea39106673f5fabbb28778761d44b76c1e8e9edca7ad218cd17  pages/$pack" | sha256sum --check
           python3 - "$pack" <<'PY'
           import json, pathlib, re, sys
           page = pathlib.Path("pages/index.html")
