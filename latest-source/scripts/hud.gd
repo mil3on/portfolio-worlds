@@ -80,11 +80,12 @@ func _touch_button(text: String) -> Button:
 	button.text = text
 	button.focus_mode = Control.FOCUS_NONE
 	button.add_theme_font_override("font", MANROPE)
-	button.add_theme_font_size_override("font_size", 13)
+	button.add_theme_font_size_override("font_size", 16)
 	button.add_theme_color_override("font_color", Color("151719"))
-	button.add_theme_stylebox_override("normal", _touch_style(Color(1, 1, 1, 0.88), 40))
-	button.add_theme_stylebox_override("pressed", _touch_style(Color(0.82, 0.87, 0.94, 0.96), 40))
-	button.size = Vector2(78, 70)
+	button.add_theme_stylebox_override("normal", _touch_style(Color(1, 1, 1, 0.88), 48))
+	button.add_theme_stylebox_override("pressed", _touch_style(Color(0.82, 0.87, 0.94, 0.96), 48))
+	button.custom_minimum_size = Vector2(106, 88)
+	button.size = Vector2(106, 88)
 	add_child(button)
 	return button
 
@@ -106,8 +107,8 @@ func _build_mobile() -> void:
 
 func _layout_mobile(screen: Vector2) -> void:
 	_touch_layer.size = screen
-	_stick_radius = clampf(minf(screen.x, screen.y) * 0.105, 52.0, 82.0)
-	var margin := maxf(24.0, _stick_radius * 0.55)
+	_stick_radius = clampf(minf(screen.x, screen.y) * 0.18, 74.0, 112.0)
+	var margin := maxf(24.0, _stick_radius * 0.35)
 	_left_center = Vector2(margin + _stick_radius, screen.y - margin - _stick_radius)
 	_right_center = Vector2(screen.x - margin - _stick_radius, screen.y - margin - _stick_radius)
 	for pad in [_left_pad, _right_pad]: pad.size = Vector2.ONE * _stick_radius * 2.0
@@ -115,8 +116,8 @@ func _layout_mobile(screen: Vector2) -> void:
 	_right_pad.position = _right_center - Vector2.ONE * _stick_radius
 	for thumb in [_left_thumb, _right_thumb]: thumb.size = Vector2.ONE * _stick_radius * 0.76
 	_update_thumbs()
-	_jump_button.position = Vector2(_left_center.x - 39.0, _left_center.y - _stick_radius * 2.45)
-	_interact_button.position = Vector2(_right_center.x - 39.0, _right_center.y - _stick_radius * 2.45)
+	_jump_button.position = Vector2(_left_center.x - _jump_button.size.x * 0.5, _left_center.y - _stick_radius * 2.4)
+	_interact_button.position = Vector2(_right_center.x - _interact_button.size.x * 0.5, _right_center.y - _stick_radius * 2.4)
 
 func _update_thumbs() -> void:
 	var half := Vector2.ONE * _stick_radius * 0.38
@@ -132,6 +133,9 @@ func get_mobile_move() -> Vector2:
 
 func get_mobile_look() -> Vector2:
 	return _look_vector
+
+func has_mobile_controls() -> bool:
+	return _touch_layer != null
 func _build_menu() -> void :
 	_menu = Control.new();add_child(_menu)
 	var glass: = ColorRect.new();glass.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -240,10 +244,10 @@ func _input(event: InputEvent) -> void :
 	if event is InputEventScreenTouch:
 		var touch := event as InputEventScreenTouch
 		if touch.pressed:
-			if _move_touch == -1 and touch.position.distance_to(_left_center) <= _stick_radius * 1.55:
+			if _move_touch == -1 and touch.position.distance_to(_left_center) <= _stick_radius * 1.08:
 				_move_touch = touch.index
 				_move_vector = _stick_value(touch.position, _left_center)
-			elif _look_touch == -1 and touch.position.distance_to(_right_center) <= _stick_radius * 1.55:
+			elif _look_touch == -1 and touch.position.distance_to(_right_center) <= _stick_radius * 1.08:
 				_look_touch = touch.index
 				_look_vector = _stick_value(touch.position, _right_center)
 			else: return

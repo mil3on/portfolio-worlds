@@ -31,7 +31,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          pack=world-latest-mobile-2595b02a5aff.pck
+          pack=world-latest-mobile-ba1d1caa0cfd.pck
           mkdir pages
           cp web/*.js web/*.wasm web/*.png web/index.html pages/
           cat release/world-0af06e9c07d0.pck.part{0..2} > pages/base.pck
@@ -41,7 +41,7 @@ jobs:
             scripts/player.gdc=release/mobile-patch/player.gdc \
             scripts/scooter.gdc=release/mobile-patch/scooter.gdc
           rm pages/base.pck
-          echo "2595b02a5affc01bf18eb5eeadfb1960172fc4f33764ae5ecc1f88c05ef51699  pages/$pack" | sha256sum --check
+          echo "ba1d1caa0cfda6b12ea9f0532bc1661f217d70575136689f67fc3e83edba360d  pages/$pack" | sha256sum --check
           python3 - "$pack" <<'PY'
           import json, pathlib, re, sys
           page = pathlib.Path("pages/index.html")

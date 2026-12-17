@@ -29,6 +29,8 @@ var _swimming: = false
 var _stroke_left: = 0.0
 @onready var _planet: StaticBody3D = get_parent().get_node("Planet")
 @onready var _mobile_hud: CanvasLayer = get_parent().get_node("HUD")
+@onready var _camera: Camera3D = $CameraYaw/CameraPitch/SpringArm3D/Camera3D
+var _base_fov := 65.0
 
 @onready var cam_yaw: Node3D = $CameraYaw
 @onready var spring: SpringArm3D = $CameraYaw / CameraPitch / SpringArm3D
@@ -43,11 +45,20 @@ var _step_side: = 1.0
 
 func _ready() -> void :
 	add_to_group("player")
+	_base_fov = _camera.fov
+	get_viewport().size_changed.connect(_update_mobile_fov)
+	call_deferred("_update_mobile_fov")
 	spring.add_excluded_object(get_rid())
 	floor_max_angle = deg_to_rad(55.0)
 	floor_snap_length = 0.5
 	cam_pitch.rotation = Vector3(_pitch, 0.0, 0.0)
 	_align()
+
+
+func _update_mobile_fov() -> void:
+	var screen := get_viewport().get_visible_rect().size
+	var landscape_phone: bool = _mobile_hud != null and _mobile_hud.has_mobile_controls() and screen.x > screen.y
+	_camera.fov = minf(_base_fov, 50.0) if landscape_phone else _base_fov
 
 
 func play_interaction() -> void :
